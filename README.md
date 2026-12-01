@@ -21,6 +21,12 @@ php craft plugin/install fleet-reporter
 
 Set `FLEET_URL` and `FLEET_ORG_KEY` on each environment. Optional aliases go in `config/fleet-reporter.php`.
 
+## When Fleet asks for a report
+
+Fleet can ask a site for a report when the site has gone quiet, or when someone asks from the project page. It sends a POST to `?action=fleet-reporter/ping` on the primary site URL, signed with the installation's key the same way reports are. The plugin then sends the report back in the reply.
+
+The site answers whenever it has registered with Fleet, even if `FLEET_URL` and `FLEET_ORG_KEY` have since been removed or its queue has stopped. To stop it answering, disable the plugin.
+
 ## Report contract
 
 `tests/fixtures/report-v1.schema.json` is a copy of `docs/schema/report-v1.schema.json` in the `fleet` repo, which is canonical. Keep them identical.

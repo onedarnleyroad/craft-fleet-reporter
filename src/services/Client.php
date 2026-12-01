@@ -43,8 +43,13 @@ class Client
             'X-Fleet-Key' => $keyId,
             'X-Fleet-Timestamp' => $timestamp,
             'X-Fleet-Nonce' => $nonce,
-            'X-Fleet-Signature' => hash_hmac('sha256', $timestamp . '.' . $nonce . '.' . hash('sha256', $body), $secret),
+            'X-Fleet-Signature' => self::signature($secret, $timestamp, $nonce, $body),
         ];
+    }
+
+    public static function signature(string $secret, string $timestamp, string $nonce, string $body): string
+    {
+        return hash_hmac('sha256', $timestamp . '.' . $nonce . '.' . hash('sha256', $body), $secret);
     }
 
     private function send(string $method, string $path, string $body, array $headers): array

@@ -57,8 +57,10 @@
           "enum": [
             "web",
             "console",
-            "manual"
-          ]
+            "manual",
+            "ping"
+          ],
+          "description": "ping: Fleet asked for this report and it came back in the reply."
         }
       }
     },
