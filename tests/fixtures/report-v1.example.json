@@ -129,6 +129,14 @@
       }
     }
   },
+  "queue": {
+    "waiting": 2,
+    "delayed": 0,
+    "failed": 1,
+    "oldest_waiting_at": "2026-11-04T09:12:40Z",
+    "last_failed_at": "2026-11-02T17:05:13Z",
+    "runs_automatically": true
+  },
   "unknowns": {},
   "delivery": {
     "attempt": 1,

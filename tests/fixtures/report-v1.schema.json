@@ -359,6 +359,57 @@
         }
       }
     },
+    "queue": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "waiting",
+        "delayed",
+        "failed",
+        "oldest_waiting_at",
+        "last_failed_at",
+        "runs_automatically"
+      ],
+      "description": "Craft's database queue. Null when the site uses another queue driver. Left out by reporters older than this section.",
+      "properties": {
+        "waiting": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Jobs due to run and not yet started."
+        },
+        "delayed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Jobs whose delay hasn't passed yet."
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "oldest_waiting_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "When the longest-waiting job became due."
+        },
+        "last_failed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "runs_automatically": {
+          "type": "boolean",
+          "description": "Craft's runQueueAutomatically setting. False means a separate worker or cron job runs the queue."
+        }
+      }
+    },
     "unknowns": {
       "type": "object",
       "description": "JSON pointer of each null value → why it is unknown.",

@@ -1,6 +1,6 @@
 {
   "name": "onedarnleyroad/craft-fleet-reporter",
-  "description": "Reports a Craft installation's versions, sites, plugins, updates and licences to One Darnley Road's Fleet.",
+  "description": "Reports a Craft installation's versions, sites, plugins, updates, licences and queue to One Darnley Road's Fleet.",
   "type": "craft-plugin",
   "license": "proprietary",
   "authors": [

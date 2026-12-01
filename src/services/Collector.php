@@ -4,6 +4,8 @@ namespace onedarnleyroad\fleetreporter\services;
 
 use Composer\InstalledVersions;
 use Craft;
+use craft\db\Query;
+use craft\queue\Queue;
 use onedarnleyroad\fleetreporter\helpers\Compat;
 use onedarnleyroad\fleetreporter\models\Settings;
 use onedarnleyroad\fleetreporter\Plugin;
@@ -71,6 +73,7 @@ class Collector
             'aliases' => $this->aliases(),
             'plugins' => $this->plugins($licences, $updates),
             'updates' => $this->updatesSection($updates),
+            'queue' => $this->queue(),
             'unknowns' => (object) $this->unknowns,
             'delivery' => $delivery,
         ];
@@ -208,6 +211,47 @@ class Collector
         }
 
         return $plugins;
+    }
+
+    /**
+     * Counts and ages from Craft's database queue. Read straight from the table so every Craft
+     * version answers the same way; other queue drivers are unsupported.
+     */
+    private function queue()
+    {
+        $queue = Craft::$app->getQueue();
+        if (!$queue instanceof Queue) {
+            $this->unknown('/queue', 'unsupported');
+            return null;
+        }
+
+        try {
+            return $this->queueFacts($queue);
+        } catch (Throwable $e) {
+            $this->unknown('/queue', 'error');
+            return null;
+        }
+    }
+
+    private function queueFacts(Queue $queue): array
+    {
+        $now = time();
+        $base = (new Query())->from($queue->tableName)->where(['channel' => $queue->channel ?: 'queue']);
+        $pending = (clone $base)->andWhere(['fail' => false, 'timeUpdated' => null]);
+
+        $due = (clone $pending)->andWhere('[[timePushed]] + [[delay]] <= :now', [':now' => $now]);
+        $failed = (clone $base)->andWhere(['fail' => true]);
+        $oldestDue = (clone $due)->min('[[timePushed]] + [[delay]]', $queue->db);
+        $lastFailed = (clone $failed)->max('[[dateFailed]]', $queue->db);
+
+        return [
+            'waiting' => (int) $due->count('*', $queue->db),
+            'delayed' => (int) (clone $pending)->andWhere('[[timePushed]] + [[delay]] > :now', [':now' => $now])->count('*', $queue->db),
+            'failed' => (int) $failed->count('*', $queue->db),
+            'oldest_waiting_at' => $oldestDue ? gmdate('Y-m-d\TH:i:s\Z', (int) $oldestDue) : null,
+            'last_failed_at' => $lastFailed ? gmdate('Y-m-d\TH:i:s\Z', strtotime($lastFailed . ' UTC')) : null,
+            'runs_automatically' => (bool) Craft::$app->getConfig()->getGeneral()->runQueueAutomatically,
+        ];
     }
 
     /**

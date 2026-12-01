@@ -1,6 +1,6 @@
 # Fleet Reporter
 
-Craft CMS plugin that reports an installation's Craft, PHP and database versions, sites, plugins, updates and licences to One Darnley Road's Fleet. It supports Craft 3.7, 4 and 5.
+Craft CMS plugin that reports an installation's Craft, PHP and database versions, sites, plugins, updates, licences and queue to One Darnley Road's Fleet. It supports Craft 3.7, 4 and 5.
 
 ## Install on a project
 
